@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model ElectionConfig {
+  id        String   @id @default("default")
+  title     String   @default("Pemilihan Ketua Umum FOSTI 2026")
+  subtitle  String   @default("Forum Open Source Teknik Informatika UMS")
+  status    String   @default("OPEN") // DRAFT | OPEN | CLOSED | PUBLISHED
+  startAt   DateTime
+  endAt     DateTime
+  updatedAt DateTime @updatedAt
+}
+
+model Candidate {
+  id          String   @id @default(cuid())
+  orderNumber Int      @unique
+  name        String
+  nim         String   @unique
+  batch       String
+  tagline     String
+  vision      String
+  missions    String   // JSON string array
+  photoUrl    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  votes       Vote[]
+}
+
+model Voter {
+  id                 String    @id @default(cuid())
+  nim                String    @unique
+  fullName           String
+  batch              String
+  email              String?   @unique
+  googleName         String?
+  verificationStatus String    @default("UNCLAIMED") // UNCLAIMED | AUTO_VERIFIED | PENDING_REVIEW | APPROVED | REJECTED
+  rejectionReason    String?
+  hasVoted           Boolean   @default(false)
+  votedAt            DateTime?
+  receiptCode        String?   @unique
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+}
+
+// Tabel suara terpisah total dari identitas pemilih (LUBER JURDIL)
+model Vote {
+  id          String    @id @default(cuid())
+  candidateId String
+  candidate   Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+}
+
+model AdminLog {
+  id         String   @id @default(cuid())
+  action     String
+  detail     String
+  actorEmail String
+  createdAt  DateTime @default(now())
+}
