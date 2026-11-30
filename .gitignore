@@ -1,8 +1,10 @@
 node_modules
 .next
+.vercel
 out
 .env
-.env.local
+.env*
+!.env.example
 prisma/dev.db
 prisma/dev.db-journal
 *.tsbuildinfo

@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
   }
 
   const ip = getClientIp(request);
-  const rl = checkRateLimit(`demo-login:${ip}`, 25, 5 * 60 * 1000);
+  const rl = await checkRateLimit(`demo-login:${ip}`, 25, 5 * 60 * 1000);
   if (!rl.allowed) {
     return NextResponse.json(
       { error: `Terlalu banyak percobaan login. Coba lagi dalam ${rl.retryAfterSec} detik.` },

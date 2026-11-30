@@ -25,7 +25,7 @@ export async function POST(request: NextRequest) {
   }
 
   // Batasi percobaan klaim per akun email untuk mencegah enumerasi NIM DPT
-  const rl = checkRateLimit(`claim-nim:${session.email}`, 15, 10 * 60 * 1000);
+  const rl = await checkRateLimit(`claim-nim:${session.email}`, 15, 10 * 60 * 1000);
   if (!rl.allowed) {
     return NextResponse.json(
       { error: `Terlalu banyak percobaan verifikasi NIM. Coba lagi dalam ${rl.retryAfterSec} detik.` },

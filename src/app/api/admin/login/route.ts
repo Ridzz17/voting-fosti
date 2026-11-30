@@ -13,7 +13,7 @@ const loginSchema = z.object({
 
 export async function POST(request: NextRequest) {
   const ip = getClientIp(request);
-  const rl = checkRateLimit(`admin-login:${ip}`, 10, 10 * 60 * 1000);
+  const rl = await checkRateLimit(`admin-login:${ip}`, 10, 10 * 60 * 1000);
   if (!rl.allowed) {
     return NextResponse.json(
       { error: `Terlalu banyak percobaan login panitia. Coba lagi dalam ${rl.retryAfterSec} detik.` },
@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
     const adminEmail = (process.env.ADMIN_EMAIL || "panitia@fosti.ums.ac.id").toLowerCase().trim();
 
     // Rate limit tambahan per akun admin (tidak bisa dilewati dengan ganti IP/header)
-    const accountRl = checkRateLimit(`admin-login:account:${adminEmail}`, 10, 10 * 60 * 1000);
+    const accountRl = await checkRateLimit(`admin-login:account:${adminEmail}`, 10, 10 * 60 * 1000);
     if (!accountRl.allowed) {
       return NextResponse.json(
         {

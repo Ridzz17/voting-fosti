@@ -63,3 +63,17 @@ model AdminLog {
   actorEmail String
   createdAt  DateTime @default(now())
 }
+
+// Daftar JWT yang sudah logout (sinkron antar instance Vercel Serverless)
+model RevokedToken {
+  jti       String   @id
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+// Bucket rate limit persisten di PostgreSQL (sinkron antar instance Vercel Serverless)
+model RateLimitBucket {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+}

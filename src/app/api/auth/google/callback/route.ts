@@ -62,7 +62,11 @@ export async function GET(request: NextRequest) {
 
     const allowedDomain = getAllowedDomain();
     const hostedDomain = typeof userInfo.hd === "string" ? userInfo.hd.toLowerCase().trim() : "";
-    if (hostedDomain !== allowedDomain) {
+    // Dukung subdomain Google Workspace (misal student.ums.ac.id di bawah domain induk ums.ac.id)
+    const hdValid =
+      hostedDomain === allowedDomain ||
+      (hostedDomain.length > 0 && allowedDomain.endsWith(`.${hostedDomain}`));
+    if (!hdValid) {
       return NextResponse.redirect(new URL("/login?error=invalid_domain", baseUrl));
     }
 

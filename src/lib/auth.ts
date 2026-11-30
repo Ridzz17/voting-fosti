@@ -1,39 +1,53 @@
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import crypto from "crypto";
+import { prisma } from "@/lib/prisma";
 
 export const VOTER_COOKIE = "fosti_voter_session";
 export const ADMIN_COOKIE = "fosti_admin_session";
 
 const DEV_FALLBACK_SECRET = "fosti-ums-2026-dev-secret-change-in-production-32chars";
 
-// Daftar jti token yang sudah logout (dicabut server-side hingga masa berlakunya habis)
-const revokedJtis = new Map<string, number>();
+// Cache lokal tambahan di memori; sumber kebenaran utama ada di tabel RevokedToken (PostgreSQL)
+const localRevokedJtis = new Map<string, number>();
 
-function pruneRevokedJtis() {
-  const now = Date.now();
-  if (revokedJtis.size > 2000) {
-    for (const [jti, expMs] of revokedJtis.entries()) {
-      if (expMs <= now) revokedJtis.delete(jti);
-    }
+export async function revokeJti(jti: string, expSeconds?: number) {
+  const expMs = expSeconds ? expSeconds * 1000 : Date.now() + 12 * 60 * 60 * 1000;
+  localRevokedJtis.set(jti, expMs);
+  try {
+    await prisma.revokedToken.upsert({
+      where: { jti },
+      update: { expiresAt: new Date(expMs) },
+      create: { jti, expiresAt: new Date(expMs) },
+    });
+    // Bersihkan token kadaluarsa secara ringan
+    await prisma.revokedToken.deleteMany({
+      where: { expiresAt: { lt: new Date() } },
+    });
+  } catch {
+    // Tetap terblokir di cache lokal jika DB sementara tidak terjangkau
   }
 }
 
-export function revokeJti(jti: string, expSeconds?: number) {
-  pruneRevokedJtis();
-  const expMs = expSeconds ? expSeconds * 1000 : Date.now() + 12 * 60 * 60 * 1000;
-  revokedJtis.set(jti, expMs);
-}
-
-export function isJtiRevoked(jti?: string): boolean {
+export async function isJtiRevoked(jti?: string): Promise<boolean> {
   if (!jti) return false;
-  const expMs = revokedJtis.get(jti);
-  if (!expMs) return false;
-  if (expMs <= Date.now()) {
-    revokedJtis.delete(jti);
+  const localExp = localRevokedJtis.get(jti);
+  if (localExp) {
+    if (localExp > Date.now()) return true;
+    localRevokedJtis.delete(jti);
+  }
+  try {
+    const row = await prisma.revokedToken.findUnique({ where: { jti } });
+    if (!row) return false;
+    if (row.expiresAt <= new Date()) {
+      await prisma.revokedToken.delete({ where: { jti } }).catch(() => {});
+      return false;
+    }
+    localRevokedJtis.set(jti, row.expiresAt.getTime());
+    return true;
+  } catch {
     return false;
   }
-  return true;
 }
 
 function getSecret() {
@@ -94,7 +108,7 @@ export async function getVoterSession(): Promise<VoterSession | null> {
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, getSecret());
-    if (isJtiRevoked(payload.jti)) return null;
+    if (await isJtiRevoked(payload.jti)) return null;
     if (typeof payload.email !== "string" || typeof payload.googleName !== "string") {
       return null;
     }
@@ -115,7 +129,7 @@ export async function clearVoterSession() {
   if (token) {
     try {
       const { payload } = await jwtVerify(token, getSecret());
-      if (payload.jti) revokeJti(payload.jti, payload.exp);
+      if (payload.jti) await revokeJti(payload.jti, payload.exp);
     } catch {
       // Token invalid/expired, no need to revoke
     }
@@ -147,7 +161,7 @@ export async function getAdminSession(): Promise<AdminSession | null> {
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, getSecret());
-    if (isJtiRevoked(payload.jti)) return null;
+    if (await isJtiRevoked(payload.jti)) return null;
     if (payload.role !== "ADMIN" || typeof payload.email !== "string") {
       return null;
     }
@@ -163,7 +177,7 @@ export async function clearAdminSession() {
   if (token) {
     try {
       const { payload } = await jwtVerify(token, getSecret());
-      if (payload.jti) revokeJti(payload.jti, payload.exp);
+      if (payload.jti) await revokeJti(payload.jti, payload.exp);
     } catch {
       // Token invalid/expired, no need to revoke
     }
