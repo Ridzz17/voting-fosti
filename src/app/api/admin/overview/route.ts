@@ -46,7 +46,6 @@ export async function GET() {
       name: c.name,
       nim: c.nim,
       batch: c.batch,
-      tagline: c.tagline,
       vision: c.vision,
       missions: JSON.parse(c.missions) as string[],
       photoUrl: c.photoUrl,

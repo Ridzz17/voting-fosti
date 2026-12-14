@@ -48,7 +48,6 @@ const candidateSchema = z.object({
     .string()
     .trim()
     .refine((v) => /^\d{4}$/.test(v), { message: "Angkatan kandidat harus 4 digit angka." }),
-  tagline: z.string().trim().min(5).max(200),
   vision: z.string().trim().min(10).max(2000),
   missions: z.array(z.string().trim().min(3).max(500)).min(1).max(15),
   photoUrl: safePhotoUrlSchema,
@@ -100,7 +99,6 @@ export async function POST(request: NextRequest) {
         name: parsed.data.name,
         nim: parsed.data.nim,
         batch: parsed.data.batch,
-        tagline: parsed.data.tagline,
         vision: parsed.data.vision,
         missions: JSON.stringify(parsed.data.missions),
         photoUrl: parsed.data.photoUrl || null,
@@ -110,7 +108,6 @@ export async function POST(request: NextRequest) {
         name: parsed.data.name,
         nim: parsed.data.nim,
         batch: parsed.data.batch,
-        tagline: parsed.data.tagline,
         vision: parsed.data.vision,
         missions: JSON.stringify(parsed.data.missions),
         photoUrl: parsed.data.photoUrl || null,

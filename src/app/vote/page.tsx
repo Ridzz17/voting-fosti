@@ -22,7 +22,6 @@ interface CandidateItem {
   name: string;
   nim: string;
   batch: string;
-  tagline: string;
   vision: string;
   missions: string[];
   photoUrl: string | null;
@@ -283,10 +282,6 @@ export default function VotePage() {
                         {isSelected && <Check className="h-4 w-4" />}
                       </span>
                     </div>
-
-                    <p className="mt-4 text-sm font-medium text-slate-700 dark:text-slate-300">
-                      &ldquo;{candidate.tagline}&rdquo;
-                    </p>
 
                     <div className="mt-4">
                       <button

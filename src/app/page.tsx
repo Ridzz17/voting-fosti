@@ -24,7 +24,6 @@ interface CandidateItem {
   name: string;
   nim: string;
   batch: string;
-  tagline: string;
   vision: string;
   missions: string[];
   photoUrl: string | null;
@@ -404,9 +403,6 @@ export default function HomePage() {
                               <h3 className="mt-1 text-xl font-bold text-slate-900 dark:text-white">
                                 {candidate.name}
                               </h3>
-                              <p className="mt-1 text-sm font-medium text-slate-700 dark:text-slate-300">
-                                &ldquo;{candidate.tagline}&rdquo;
-                              </p>
                             </div>
                           </div>
 

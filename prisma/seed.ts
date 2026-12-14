@@ -27,7 +27,6 @@ async function main() {
       name: "[CONTOH] Kandidat Pertama",
       nim: "L200230001",
       batch: "2023",
-      tagline: "Kolaborasi Terbuka, Kontribusi Nyata untuk Ekosistem Open Source Kampus",
       vision:
         "Menjadikan FOSTI UMS sebagai ruang belajar terbuka yang inklusif, kolaboratif, dan produktif dalam melahirkan kontributor open source dari tingkat mahasiswa baru hingga alumni.",
       missions: JSON.stringify([
@@ -41,7 +40,6 @@ async function main() {
       name: "[CONTOH] Kandidat Kedua",
       nim: "L200230002",
       batch: "2023",
-      tagline: "Inovasi Berkelanjutan, Regenerasi Kuat, Karya Berdampak",
       vision:
         "Mewujudkan FOSTI UMS yang adaptif terhadap perkembangan teknologi modern dengan sistem kaderisasi yang solid dan berorientasi pada karya nyata.",
       missions: JSON.stringify([

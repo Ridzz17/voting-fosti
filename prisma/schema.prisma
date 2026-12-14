@@ -23,7 +23,6 @@ model Candidate {
   name        String
   nim         String   @unique
   batch       String
-  tagline     String
   vision      String
   missions    String   // JSON string array
   photoUrl    String?

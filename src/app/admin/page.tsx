@@ -62,7 +62,6 @@ interface AdminOverview {
     name: string;
     nim: string;
     batch: string;
-    tagline: string;
     vision: string;
     missions: string[];
     photoUrl: string | null;
@@ -138,7 +137,6 @@ export default function AdminPage() {
   const [candName, setCandName] = useState("");
   const [candNim, setCandNim] = useState("");
   const [candBatch, setCandBatch] = useState("2023");
-  const [candTagline, setCandTagline] = useState("");
   const [candVision, setCandVision] = useState("");
   const [candMissions, setCandMissions] = useState("");
   const [candPhotoUrl, setCandPhotoUrl] = useState("");
@@ -362,7 +360,6 @@ export default function AdminPage() {
     setCandName(c.name);
     setCandNim(c.nim);
     setCandBatch(c.batch);
-    setCandTagline(c.tagline);
     setCandVision(c.vision);
     setCandMissions(c.missions.join("\n"));
     setCandPhotoUrl(c.photoUrl || "");
@@ -375,7 +372,6 @@ export default function AdminPage() {
     setCandName("");
     setCandNim("");
     setCandBatch("2023");
-    setCandTagline("");
     setCandVision("");
     setCandMissions("");
     setCandPhotoUrl("");
@@ -458,7 +454,6 @@ export default function AdminPage() {
         name: candName,
         nim: candNim,
         batch: candBatch,
-        tagline: candTagline,
         vision: candVision,
         missions: missionsList,
         photoUrl: candPhotoUrl.trim() || null,
@@ -1238,9 +1233,6 @@ export default function AdminPage() {
                             <h3 className="mt-1 text-base font-bold text-slate-900 dark:text-white">
                               {c.name}
                             </h3>
-                            <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-                              {c.tagline}
-                            </p>
                             <p className="mt-2 font-mono text-xs font-semibold text-slate-700 dark:text-slate-300">
                               Suara saat ini: {c.voteCount}
                             </p>
@@ -1332,15 +1324,6 @@ export default function AdminPage() {
                       placeholder="Nama Lengkap Kandidat"
                       value={candName}
                       onChange={(e) => setCandName(e.target.value)}
-                      className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs dark:border-slate-700 dark:bg-slate-950"
-                    />
-                    <input
-                      type="text"
-                      required
-                      aria-label="Tagline"
-                      placeholder="Tagline Kampanye"
-                      value={candTagline}
-                      onChange={(e) => setCandTagline(e.target.value)}
                       className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs dark:border-slate-700 dark:bg-slate-950"
                     />
                     <textarea
