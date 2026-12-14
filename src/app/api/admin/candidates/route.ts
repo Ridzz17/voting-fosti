@@ -3,6 +3,9 @@ import { z } from "zod";
 import { getAdminSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
+const DATA_IMAGE_REGEX = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
+const MAX_DATA_IMAGE_LENGTH = 400_000; // ~300KB max compressed image
+
 const safePhotoUrlSchema = z
   .string()
   .trim()
@@ -11,7 +14,13 @@ const safePhotoUrlSchema = z
   .refine(
     (val) => {
       if (!val) return true;
-      if (val.startsWith("/") && !val.startsWith("//")) return true;
+      if (val.startsWith("data:")) {
+        return val.length <= MAX_DATA_IMAGE_LENGTH && DATA_IMAGE_REGEX.test(val);
+      }
+      if (val.startsWith("/") && !val.startsWith("//")) {
+        return val.length <= 500;
+      }
+      if (val.length > 1000) return false;
       try {
         const u = new URL(val);
         return u.protocol === "https:";
@@ -19,7 +28,10 @@ const safePhotoUrlSchema = z
         return false;
       }
     },
-    { message: "URL foto kandidat harus menggunakan https:// atau path lokal (/...)." }
+    {
+      message:
+        "Foto kandidat harus berupa upload JPG/PNG/WebP (maks ~300KB), URL https://, atau path lokal (/...).",
+    }
   );
 
 const candidateSchema = z.object({
